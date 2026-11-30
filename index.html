@@ -9,16 +9,23 @@
 --hex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zM28 100L0 84V50M28 100l28-16V50' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='2'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
-#desk{position:fixed;inset:0 0 44px 0;overflow:hidden;background:var(--hex),var(--wp);background-size:56px 100px,auto}
+#desk{position:fixed;inset:0 0 44px 0;overflow:hidden;background:var(--hex),var(--wp);background-size:56px 100px,auto;animation:drift 40s linear infinite}
+@keyframes drift{to{background-position:56px 100px,0 0}}
+#bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;border-radius:0;pointer-events:none}
 [data-wp=amber]{--wp:linear-gradient(135deg,#d98a0b,#f9c74f)}
 [data-wp=sunset]{--wp:linear-gradient(135deg,#a8480c,#f4a62a)}
 [data-wp=comb]{--wp:linear-gradient(135deg,#2b1d0a,#6b4410)}
-.icons{position:absolute;inset:0;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,88px);grid-auto-rows:88px;gap:8px;align-content:start;pointer-events:none}
-.ic{pointer-events:auto;background:none;border:0;color:#fff;text-shadow:0 1px 4px rgba(50,25,0,.85);font:inherit;font-size:13px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;cursor:pointer}
-.ic span{font-size:32px;line-height:1}
+.icons{position:absolute;inset:0;pointer-events:none}
+.ic{position:absolute;width:104px;height:104px;pointer-events:auto;background:none;border:0;color:#fff;text-shadow:0 1px 4px rgba(50,25,0,.85);font:inherit;font-size:14px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;cursor:pointer;touch-action:none;user-select:none;transition:background .15s,transform .15s}
+.ic.drag{transition:none;transform:scale(1.1);z-index:5;cursor:grabbing;background:rgba(60,30,0,.35)}
+.ic span{font-size:48px;line-height:1}
 .ic:hover,.ic:focus-visible{background:rgba(60,30,0,.28);outline:none}
 .win{position:absolute;background:var(--win);border-radius:12px;box-shadow:0 10px 30px rgba(40,20,0,.5);overflow:hidden;max-width:96vw}
-.win.hide{display:none}
+.win{animation:pop .32s cubic-bezier(.2,.9,.25,1.15);transition:opacity .22s ease,transform .22s ease,visibility .22s}
+.win.hide,.win.closing{opacity:0;transform:translateY(40px) scale(.9);visibility:hidden;pointer-events:none}
+@keyframes pop{from{opacity:0;transform:scale(.86) translateY(24px)}}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#desk,.win,#tasks button{animation:none}}
 .bar{display:flex;justify-content:space-between;align-items:center;background:var(--bar);color:#ffe9a8;padding:7px 10px;cursor:grab;touch-action:none;user-select:none;font-weight:bold}
 .win.on .bar{background:var(--barOn);color:#fff}
 .bar button{background:none;border:0;color:inherit;font-size:16px;width:28px;cursor:pointer;border-radius:6px}
@@ -54,9 +61,16 @@ textarea{width:100%;height:200px;border:1px solid #d9bd7a;border-radius:8px;padd
 #tb{position:fixed;left:0;right:0;bottom:0;height:44px;background:var(--tb);display:flex;align-items:center;gap:6px;padding:0 8px;color:#fff}
 #tb .logo{font-weight:bold;color:var(--acc);padding:0 10px}
 #tasks{flex:1;display:flex;gap:6px;overflow:hidden}
-#tasks button{background:#4a3414;color:#fff;border:0;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#tasks button{background:#4a3414;color:#fff;border:0;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;animation:tin .25s;transition:background .15s}
 #tasks button.on{background:var(--barOn)}
-#clk{font-size:13px;padding:0 6px}
+#clk,#fs{background:none;border:0;color:#fff;font:inherit;font-size:12px;line-height:1.25;text-align:right;padding:3px 9px;border-radius:6px;cursor:pointer}#fs{font-size:18px}#clk:hover,#fs:hover{background:rgba(255,255,255,.14)}
+#tb{z-index:50}
+#cal{position:fixed;right:8px;bottom:52px;width:310px;background:var(--win);border-radius:14px;box-shadow:0 12px 40px rgba(40,20,0,.55);padding:14px;z-index:60;opacity:0;transform:translateY(16px) scale(.97);visibility:hidden;transition:.22s ease}#cal.open{opacity:1;transform:none;visibility:visible}
+.ct{font-size:34px;font-weight:bold}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:13px}.cg i{font-style:normal;padding:7px 0;border-radius:50%}.cg .d{color:#8a6a3a;font-weight:bold;font-size:11px}.cg .o{opacity:.35}.cg .t{background:var(--barOn);color:#fff;font-weight:bold}
+.tx{text-align:left;font-size:14px;line-height:1.5}.tx h3{margin:4px 0}.tx li{margin-bottom:4px}
+.fl{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px;margin-bottom:6px;text-align:left;font-size:13px}.fl b{display:block;font-size:14px}.sw{width:36px;height:36px;border-radius:50%;flex:none;box-shadow:inset 0 -4px 8px rgba(0,0,0,.18)}
+.msgs .u{color:#7a4a0e;text-align:right}
+.br iframe{width:100%;height:370px;border:0;background:#fff;border-radius:8px;margin-top:6px}
 #boot{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#fff;text-shadow:0 2px 8px rgba(50,25,0,.7);background:var(--hex),linear-gradient(160deg,#6b4410,#2b1d0a);background-size:56px 100px,auto;transition:opacity .6s}
 #boot.out{opacity:0;pointer-events:none}
 #boot .stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
@@ -76,8 +90,8 @@ textarea{width:100%;height:200px;border:1px solid #d9bd7a;border-radius:8px;padd
 </head>
 <body>
 <div id="desk" data-wp="amber"><div class="icons" id="icons"></div></div>
-<div id="tb"><span class="logo">🍯 SebOS</span><div id="tasks"></div><span id="clk"></span></div>
-<div id="boot"><div class="stage s1"><div class="jar">🍯</div><div class="logo">SebOS</div><div class="bar"><i></i></div><div class="ver">v3 · tap to skip</div></div><div class="stage s2"><div class="av">🍯</div><div class="nm">Seb</div><div class="pw"><span id="dots"></span></div><div class="st">Enter your password</div></div></div>
+<div id="tb"><span class="logo">🍯 SebOS</span><div id="tasks"></div><button id="fs" title="Full screen">⛶</button><button id="clk" title="Calendar"></button></div><div id="cal"></div>
+<div id="boot"><div class="stage s1"><div class="jar">🍯</div><div class="logo">SebOS</div><div class="bar"><i></i></div><div class="ver">v4 · tap to skip</div></div><div class="stage s2"><div class="av">🍯</div><div class="nm">Seb</div><div class="pw"><span id="dots"></span></div><div class="st">Enter your password</div></div></div>
 <script>
 const desk=document.getElementById('desk'),tasks=document.getElementById('tasks');
 const ls={g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -91,12 +105,29 @@ const apps={
   notes:{t:'Notes',i:'📝',w:340,run:notes,desk:1},
   clock:{t:'Clock',i:'🕒',w:260,run:clock,desk:1},
   set:{t:'Settings',i:'⚙️',w:300,run:settings,desk:1},
+  browser:{t:'Browser',i:'🌐',w:660,run:browser,desk:1},
+  ai:{t:'Honey AI',i:'🤖',w:400,run:ai,desk:1},
+  honey:{t:'Sebees Honey',i:'🐝',w:420,run:honey,desk:1},
   snake:{t:'Snake',i:'🐍',w:340,run:snake},
   ttt:{t:'Tic-Tac-Toe',i:'⭕',w:320,run:ttt},
   g2048:{t:'2048',i:'🔢',w:340,run:g2048},
   clicker:{t:'Honey Clicker',i:'🍯',w:320,run:clicker}
 };
-const ic=document.getElementById('icons');
+const ic=document.getElementById('icons'),S=116,icBtns={};let ipos=ls.g('sebos-ipos',{});
+const rows=Math.max(1,Math.floor((desk.clientHeight-12)/S)),defPos=n=>({x:12+Math.floor(n/rows)*S,y:12+(n%rows)*S});let n0=0;
+for(const id in apps)if(apps[id].desk){
+  const b=document.createElement('button');b.className='ic';b.innerHTML='<span>'+apps[id].i+'</span>'+apps[id].t;icBtns[id]=b;
+  const p=ipos[id]||defPos(n0);n0++;b.style.left=p.x+'px';b.style.top=p.y+'px';ic.appendChild(b);
+  b.addEventListener('pointerdown',e=>{
+    const sx=e.clientX,sy=e.clientY,ox=b.offsetLeft,oy=b.offsetTop;let moved=0;b.setPointerCapture(e.pointerId);
+    const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=1;b.classList.add('drag');
+      b.style.left=Math.max(0,Math.min(desk.clientWidth-104,ox+dx))+'px';b.style.top=Math.max(0,Math.min(desk.clientHeight-104,oy+dy))+'px'};
+    const up=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);b.classList.remove('drag');
+      if(moved){ipos[id]={x:b.offsetLeft,y:b.offsetTop};ls.s('sebos-ipos',ipos)}else launch(id)};
+    b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  });
+  b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();launch(id)}};
+}
 for(const id in apps)if(apps[id].desk){const b=document.createElement('button');b.className='ic';b.innerHTML='<span>'+apps[id].i+'</span>'+apps[id].t;b.onclick=()=>launch(id);ic.appendChild(b)}
 
 function focus(o){
@@ -116,7 +147,7 @@ function launch(id){
   wins.push(o);
   const [min,x]=el.querySelectorAll('.bar button'),bar=el.querySelector('.bar');
   min.onclick=e=>{e.stopPropagation();el.classList.add('hide');tb.classList.remove('on')};
-  x.onclick=e=>{e.stopPropagation();o.close();el.remove();tb.remove();wins=wins.filter(w=>w!==o);if(active===o)active=null};
+  x.onclick=e=>{e.stopPropagation();o.close();el.classList.add('closing');tb.remove();wins=wins.filter(w=>w!==o);if(active===o)active=null;setTimeout(()=>el.remove(),240)};
   tb.onclick=()=>{if(el.classList.contains('hide')){el.classList.remove('hide');focus(o)}else if(active===o){el.classList.add('hide');tb.classList.remove('on')}else focus(o)};
   el.addEventListener('pointerdown',()=>focus(o));
   bar.addEventListener('pointerdown',e=>{
@@ -268,35 +299,91 @@ function video(o){
   o.close=()=>{v.innerHTML=''};
 }
 
-// ---------- Honey Chat (local demo) ----------
+// ---------- Honey Chat (online via ntfy.sh public relay) ----------
 function chat(o){
   const b=o.body,AV=['🐝','🍯','🦊','🐼','🐸','🦄','👾','🐙'];
-  let me=ls.g('sebos-me',null);
+  let me=ls.g('sebos-me',null),es=null;
+  o.close=()=>{es&&es.close()};
   function login(){
+    if(es)es.close();
     b.innerHTML='<h3>Pick a profile</h3><input id="u" maxlength="16" placeholder="Username"><div class="avs"></div><button class="btn" id="go">Start chatting</button> <button class="btn" id="gu">Guest mode</button>';
     let pick=AV[0];const A=b.querySelector('.avs');
     AV.forEach((e,k)=>{const s=document.createElement('button');s.textContent=e;if(!k)s.className='sel';s.onclick=()=>{pick=e;[...A.children].forEach(c=>c.classList.toggle('sel',c==s))};A.appendChild(s)});
     b.querySelector('#go').onclick=()=>{const n=b.querySelector('#u').value.trim();if(n){me={n,a:pick};ls.s('sebos-me',me);room()}};
     b.querySelector('#gu').onclick=()=>{me={n:'Guest'+(1000+Math.random()*9000|0),a:pick};room()};
   }
-  function room(){
-    let ch='general';
-    b.innerHTML='<div class="ch"><span></span><button class="btn">Switch</button></div><div class="tabs"></div><div class="msgs"></div><div class="row"><input maxlength="200" placeholder="Message"><button class="btn">Send</button></div><p class="hint">Local demo: messages stay on this device.</p>';
-    b.querySelector('.ch span').textContent=me.a+' '+me.n;
-    const M=b.querySelector('.msgs'),T=b.querySelector('.tabs'),inp=b.querySelector('.row input');
-    function render(){
-      M.innerHTML='';
-      ls.g('sebos-chat-'+ch,[]).forEach(m=>{const d=document.createElement('div');d.textContent=m.a+' '+m.n+': '+m.t;M.appendChild(d)});
-      M.scrollTop=M.scrollHeight;
-      [...T.children].forEach(c=>c.classList.toggle('sel',c.dataset.c==ch));
-    }
-    ['general','games'].forEach(c=>{const t=document.createElement('button');t.textContent='#'+c;t.dataset.c=c;t.onclick=()=>{ch=c;render()};T.appendChild(t)});
-    const send=()=>{const t=inp.value.trim();if(!t)return;const l=ls.g('sebos-chat-'+ch,[]);l.push({a:me.a,n:me.n,t});ls.s('sebos-chat-'+ch,l.slice(-100));inp.value='';render()};
-    b.querySelector('.row .btn').onclick=send;inp.onkeydown=e=>{if(e.key=='Enter')send()};
+  function room(code){
+    code=(code||ls.g('sebos-room','lobby')).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30)||'lobby';ls.s('sebos-room',code);
+    b.innerHTML='<div class="ch"><span></span><button class="btn">Switch</button></div><div class="row"><input id="rc" maxlength="30" placeholder="Room code"><button class="btn" id="j">Join</button></div><div class="msgs" style="margin-top:6px"></div><div class="row"><input id="mi" maxlength="200" placeholder="Message"><button class="btn" id="s">Send</button></div><p class="hint"></p>';
+    const sp=b.querySelector('.ch span'),M=b.querySelector('.msgs'),rc=b.querySelector('#rc'),mi=b.querySelector('#mi'),hint=b.querySelector('.hint');
+    rc.value=code;hint.textContent='Room “'+code+'”. Send this code to friends so they can join. Rooms are public: anyone with the code can read them, so keep it friendly and private info out.';
+    const set=t=>sp.textContent=me.a+' '+me.n+' · '+t;set('connecting…');
+    const seen=new Set(),topic='https://ntfy.sh/sebos-honey-'+code;
+    if(es)es.close();
+    es=new EventSource(topic+'/sse?since=6h');
+    es.onopen=()=>set('🟢 online');es.onerror=()=>set('🟠 reconnecting…');
+    es.onmessage=ev=>{try{
+      const d=JSON.parse(ev.data);if(d.event!='message'||seen.has(d.id))return;seen.add(d.id);
+      const m=JSON.parse(d.message),r=document.createElement('div'),h=document.createElement('b');
+      h.textContent=String(m.a).slice(0,4)+' '+String(m.n).slice(0,16)+': ';r.appendChild(h);r.appendChild(document.createTextNode(String(m.t).slice(0,200)));
+      M.appendChild(r);M.scrollTop=M.scrollHeight;
+    }catch(e){}};
+    const send=async()=>{const t=mi.value.trim();if(!t)return;mi.value='';
+      try{await fetch(topic,{method:'POST',body:JSON.stringify({n:me.n,a:me.a,t})})}catch(e){hint.textContent='Couldn’t send. Check your connection (or whether your network blocks ntfy.sh).'}};
+    b.querySelector('#s').onclick=send;mi.onkeydown=e=>{if(e.key=='Enter')send()};
+    b.querySelector('#j').onclick=()=>room(rc.value);rc.onkeydown=e=>{if(e.key=='Enter')room(rc.value)};
     b.querySelector('.ch .btn').onclick=()=>{ls.s('sebos-me',null);login()};
-    render();
   }
   me?room():login();
+}
+
+// ---------- Honey AI (free public endpoint, no key) ----------
+function ai(o){
+  const b=o.body;
+  b.innerHTML='<div class="msgs" style="height:290px"></div><div class="row"><input placeholder="Ask anything…"><button class="btn">Ask</button></div><p class="hint">Free AI with no login. It can make mistakes, and if your network blocks it you’ll see an error.</p>';
+  const M=b.querySelector('.msgs'),i=b.querySelector('input'),btn=b.querySelector('.btn');
+  const sys={role:'system',content:'You are Honey AI inside SebOS. Be friendly, concise and helpful.'};let hist=[];
+  const add=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;M.appendChild(d);M.scrollTop=M.scrollHeight;return d};
+  async function call(q){
+    try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[sys,...hist.slice(-10)]})});
+      if(r.ok){const j=await r.json();const t=j.choices&&j.choices[0].message.content;if(t)return t}}catch(e){}
+    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(q)+'?system='+encodeURIComponent(sys.content));
+    if(!r.ok)throw 0;return r.text();
+  }
+  async function ask(){
+    const q=i.value.trim();if(!q||btn.disabled)return;i.value='';add('u','You: '+q);hist.push({role:'user',content:q});
+    const w=add('','🤖 thinking…');btn.disabled=true;
+    try{const a=await call(q);hist.push({role:'assistant',content:a});w.textContent='🤖 '+a}
+    catch(e){w.textContent='🤖 Couldn’t reach the AI service right now. Try again in a moment.';hist.pop()}
+    btn.disabled=false;M.scrollTop=M.scrollHeight;
+  }
+  btn.onclick=ask;i.onkeydown=e=>{if(e.key=='Enter')ask()};
+  add('','🤖 Hi! Ask me anything.');
+}
+
+// ---------- Browser (iframe-based) ----------
+function browser(o){
+  const b=o.body;b.style.padding='8px';
+  b.innerHTML='<div class="row"><button class="btn" id="bk">←</button><button class="btn" id="fw">→</button><input placeholder="Search Wikipedia or type a web address"><button class="btn" id="go">Go</button><button class="btn" id="nt" title="Open in a new tab">↗</button></div><div class="br"><iframe referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe></div><p class="hint">Plain text searches Wikipedia. Some sites refuse to load inside other pages; if it stays blank, press ↗ to open it in a new tab.</p>';
+  const f=b.querySelector('iframe'),i=b.querySelector('input');let H=[],k=-1;
+  const norm=u=>{u=u.trim();if(/^https?:\/\//i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))return 'https://'+u;return 'https://en.wikipedia.org/wiki/Special:Search?search='+encodeURIComponent(u)};
+  const go=(u,push=true)=>{u=norm(u);if(push){H=H.slice(0,k+1);H.push(u);k=H.length-1}i.value=u;f.src=u};
+  b.querySelector('#go').onclick=()=>i.value&&go(i.value);i.onkeydown=e=>{if(e.key=='Enter'&&i.value)go(i.value)};
+  b.querySelector('#bk').onclick=()=>{if(k>0)go(H[--k],false)};b.querySelector('#fw').onclick=()=>{if(k<H.length-1)go(H[++k],false)};
+  b.querySelector('#nt').onclick=()=>{if(i.value)window.open(norm(i.value),'_blank','noopener')};
+  go('https://en.wikipedia.org/wiki/Honey');
+}
+
+// ---------- Sebees Honey info ----------
+function honey(o){
+  const b=o.body,fl=[['Acacia (bagrem)','#f3dc8a','Pale gold, mild and floral, slow-set. 400 g and 900 g jars.'],['Linden (lipa)','#d89a2b','Deep golden with an herbal edge, from village apiaries.'],['Pure blossom / floral','#b8741a','Wildflower nectar, deep amber, unfiltered.'],['Acacia with walnuts','#e6c068','Acacia honey with whole walnut halves, 360 g jar.']];
+  const T={
+    About:`<div class="tx"><h3>🐝 Sebees Honey</h3><p><b>Seebees</b> (often typed “Sebees”) is a brand of raw Serbian honey and pantry staples. Its shop copy says it brings a taste of Serbian tradition to your home.</p><p>The honey is unfiltered and slow-set, gathered from Serbian apiaries, in small 360–400 g jars and big 900 g family jars. US stores that carry it include Hamilton Euro Markets and Bakkal International.</p><p class="hint">I couldn’t find an official company site, so the founding year and owners are unknown. Not to be confused with Sue Bee, the US brand of the Sioux Honey Association co-op.</p></div>`,
+    Flavors:fl.map(f=>`<div class="fl"><div class="sw" style="background:${f[1]}"></div><div><b>${f[0]}</b>${f[2]}</div></div>`).join('')+'<p class="hint">US listings seen: about $11 to $25 depending on flavor and jar size.</p>',
+    Facts:`<div class="tx"><ul><li>Serbia is known for a wide range of honey varieties, with acacia and linden the classics.</li><li>One pound of honey takes a hive about 2 million flowers and 55,000+ miles of flying.</li><li>A productive queen can lay up to 3,000 eggs a day.</li><li>A honeybee’s buzz is its wings beating about 11,400 times a minute.</li><li>Honey’s sugar and acidity make it a great natural preservative.</li><li>Raw honey can crystallize over time. That’s natural; warm the jar gently to loosen it.</li></ul></div>`};
+  b.innerHTML='<div class="tabs"></div><div class="pane"></div>';
+  const tb=b.querySelector('.tabs'),p=b.querySelector('.pane');
+  Object.keys(T).forEach((k,n)=>{const t=document.createElement('button');t.textContent=k;t.onclick=()=>{p.innerHTML=T[k];[...tb.children].forEach(c=>c.classList.toggle('sel',c==t))};tb.appendChild(t);if(!n)t.click()});
 }
 
 // ---------- Notes / Clock / Settings ----------
@@ -312,16 +399,53 @@ function clock(o){
   f();const t=setInterval(f,1000);o.close=()=>clearInterval(t);
 }
 function settings(o){
-  o.body.innerHTML='<p>Wallpaper</p><div class="row" style="justify-content:center"></div>';
+  o.body.innerHTML='<p>Wallpaper</p><div class="row" style="justify-content:center"></div><p>Moving background</p><div class="row" id="fxr" style="justify-content:center;flex-wrap:wrap"></div><p><button class="btn" id="ri">Reset icon positions</button></p>';
+  const R=o.body.querySelectorAll('.row');
   [['amber','Amber','#f9c74f','#3b2a14'],['sunset','Sunset','#a8480c','#fff'],['comb','Dark comb','#2b1d0a','#fff']].forEach(([k,n,bg,fg])=>{
     const b=document.createElement('button');b.className='btn';b.textContent=n;b.style.background=bg;b.style.color=fg;
-    b.onclick=()=>{desk.dataset.wp=k;ls.s('sebos-wp',k)};o.body.querySelector('.row').appendChild(b);
+    b.onclick=()=>{desk.dataset.wp=k;ls.s('sebos-wp',k)};R[0].appendChild(b);
   });
+  [['hex','⬡ Hexes'],['bees','🐝 Bees'],['pollen','✨ Pollen'],['off','Off']].forEach(([k,n])=>{
+    const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{fx=k;ls.s('sebos-fx',k);seed()};R[1].appendChild(b);
+  });
+  o.body.querySelector('#ri').onclick=()=>{ipos={};ls.s('sebos-ipos',{});Object.keys(icBtns).forEach((id,n)=>{const p=defPos(n);icBtns[id].style.left=p.x+'px';icBtns[id].style.top=p.y+'px'})};
 }
 
-// ---------- clock + lock screen ----------
-const clk=document.getElementById('clk');
-(function t(){clk.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});setTimeout(t,1000)})();
+// ---------- clock, calendar, fullscreen ----------
+const clk=document.getElementById('clk'),cal=document.getElementById('cal'),fs=document.getElementById('fs');let cm=new Date();cm.setDate(1);
+(function t(){const n=new Date();clk.innerHTML=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'<br>'+n.toLocaleDateString([],{month:'numeric',day:'numeric',year:'numeric'});
+  const c=document.getElementById('ct');if(c)c.textContent=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});setTimeout(t,1000)})();
+function drawCal(){
+  const n=new Date(),y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  let h='<div class="ct" id="ct">'+n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+'</div><div class="hint" style="margin:0 0 10px">'+n.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'</div><div class="ch"><b>'+cm.toLocaleDateString([],{month:'long',year:'numeric'})+'</b><span><button class="btn" id="cp">▲</button> <button class="btn" id="cn">▼</button></span></div><div class="cg">';
+  'SMTWTFS'.split('').forEach(d=>h+='<i class="d">'+d+'</i>');
+  for(let k=0;k<42;k++){const dn=k-first+1;let t,c='';if(dn<1){t=prev+dn;c='o'}else if(dn>dim){t=dn-dim;c='o'}else{t=dn;if(dn==n.getDate()&&m==n.getMonth()&&y==n.getFullYear())c='t'}h+='<i class="'+c+'">'+t+'</i>'}
+  cal.innerHTML=h+'</div>';
+  cal.querySelector('#cp').onclick=()=>{cm.setMonth(cm.getMonth()-1);drawCal()};cal.querySelector('#cn').onclick=()=>{cm.setMonth(cm.getMonth()+1);drawCal()};
+}
+clk.onclick=()=>{if(!cal.classList.contains('open')){cm=new Date();cm.setDate(1);drawCal()}cal.classList.toggle('open')};
+addEventListener('pointerdown',e=>{if(!cal.contains(e.target)&&!clk.contains(e.target))cal.classList.remove('open')});
+fs.onclick=()=>{document.fullscreenElement?document.exitFullscreen():Promise.resolve().then(()=>document.documentElement.requestFullscreen()).catch(()=>{fs.title='Full screen isn’t supported here'})};
+document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'🗗':'⛶'});
+
+// ---------- moving background ----------
+const bg=document.createElement('canvas');bg.id='bg';desk.prepend(bg);const bx=bg.getContext('2d');
+let fx=ls.g('sebos-fx','hex'),P=[],T=0;
+function seed(){const W=bg.width,H=bg.height,n=fx=='bees'?8:fx=='pollen'?70:22;P=[];
+  for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:fx=='pollen'?1+Math.random()*3:fx=='bees'?20+Math.random()*12:14+Math.random()*40,s:.2+Math.random()*.7,p:Math.random()*6.28,a:.05+Math.random()*.14})}
+new ResizeObserver(()=>{bg.width=desk.clientWidth;bg.height=desk.clientHeight;seed()}).observe(desk);
+function hexPath(x,y,r){bx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;bx[k?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}bx.closePath()}
+(function loop(){
+  requestAnimationFrame(loop);const W=bg.width,H=bg.height;bx.clearRect(0,0,W,H);if(fx=='off')return;T+=.016;
+  for(const q of P){
+    if(fx=='hex'){q.y-=q.s;q.x+=Math.sin(T+q.p)*.3;if(q.y<-60){q.y=H+60;q.x=Math.random()*W}
+      hexPath(q.x,q.y,q.r);bx.fillStyle='rgba(255,236,150,'+q.a+')';bx.fill();bx.strokeStyle='rgba(255,255,255,'+q.a*2+')';bx.lineWidth=2;bx.stroke()}
+    else if(fx=='pollen'){q.y-=q.s*.6;q.x+=Math.sin(T*.8+q.p)*.5;if(q.y<-5){q.y=H+5;q.x=Math.random()*W}
+      bx.beginPath();bx.arc(q.x,q.y,q.r,0,6.283);bx.fillStyle='rgba(255,240,170,'+(.35+.35*Math.sin(T*2+q.p))+')';bx.shadowBlur=12;bx.shadowColor='#ffd23f';bx.fill();bx.shadowBlur=0}
+    else{q.x+=q.s*3;q.y+=Math.sin(T*2+q.p)*1.4;if(q.x>W+40){q.x=-40;q.y=Math.random()*H}
+      bx.save();bx.translate(q.x,q.y);bx.scale(-1,1);bx.font=q.r+'px serif';bx.fillText('🐝',0,0);bx.restore()}
+  }
+})();
 
 // ---------- boot animation, then auto password sign-in ----------
 const boot=document.getElementById('boot');
