@@ -57,14 +57,23 @@ textarea{width:100%;height:200px;border:1px solid #d9bd7a;border-radius:8px;padd
 #tasks button{background:#4a3414;color:#fff;border:0;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 #tasks button.on{background:var(--barOn)}
 #clk{font-size:13px;padding:0 6px}
-#lock{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-shadow:0 2px 8px rgba(50,25,0,.7);cursor:pointer;background:var(--hex),linear-gradient(160deg,#c97b08,#f6b93b);background-size:56px 100px,auto}
+#lock{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#fff;text-shadow:0 2px 8px rgba(50,25,0,.7);background:var(--hex),linear-gradient(160deg,#8a560c,#4a3010);background-size:56px 100px,auto;transition:opacity .6s}
+#lock.out{opacity:0;pointer-events:none}
+#lock .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:grab;touch-action:none;user-select:none;background:var(--hex),linear-gradient(160deg,#c97b08,#f6b93b);background-size:56px 100px,auto;transition:transform .55s cubic-bezier(.7,0,.3,1)}
 #lock .jar{font-size:84px}#lock .t{font-size:56px;font-weight:bold}
+#lock .up{position:absolute;bottom:60px;font-size:14px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-10px)}}
+#lock .signin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#lock .av{width:110px;height:110px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:60px;text-shadow:none}
+#lock .nm{font-size:22px;font-weight:bold}
+#lock .pw{min-width:220px;height:40px;padding:0 14px;border-radius:8px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;letter-spacing:4px}
+#lock .pw.ok{background:rgba(246,185,59,.45)}
 </style>
 </head>
 <body>
 <div id="desk" data-wp="amber"><div class="icons" id="icons"></div></div>
 <div id="tb"><span class="logo">🍯 SebOS</span><div id="tasks"></div><span id="clk"></span></div>
-<div id="lock"><div class="jar">🍯</div><div class="t" id="lt"></div><div>Welcome to SebOS. Click to unlock.</div></div>
+<div id="lock"><div class="signin"><div class="av">🍯</div><div class="nm">Seb</div><div class="pw"><span id="dots"></span></div><div class="st">Enter your password</div></div><div class="cover"><div class="jar">🍯</div><div class="t" id="lt"></div><div id="ld"></div><div class="up">⌃<br>Swipe up to unlock</div></div></div>
 <script>
 const desk=document.getElementById('desk'),tasks=document.getElementById('tasks');
 const ls={g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -307,9 +316,29 @@ function settings(o){
 }
 
 // ---------- clock + lock screen ----------
-const clk=document.getElementById('clk'),lt=document.getElementById('lt');
-(function t(){const s=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});clk.textContent=s;lt.textContent=s;setTimeout(t,1000)})();
-document.getElementById('lock').onclick=e=>e.currentTarget.remove();
+const clk=document.getElementById('clk'),lt=document.getElementById('lt'),ld=document.getElementById('ld');
+(function t(){const n=new Date(),h=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});clk.textContent=h;lt.textContent=h;ld.textContent=n.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});setTimeout(t,1000)})();
+
+const lock=document.getElementById('lock'),cover=lock.querySelector('.cover');
+let sy=null,unlocking=false;
+function unlock(){
+  if(unlocking)return;unlocking=true;
+  cover.style.transition='';cover.style.transform='translateY(-100%)';
+  const dots=document.getElementById('dots'),pw=lock.querySelector('.pw'),st=lock.querySelector('.st');
+  let n=0;
+  setTimeout(function typeit(){
+    if(n<9){dots.textContent+='●';n++;setTimeout(typeit,130)}
+    else setTimeout(()=>{st.textContent='Welcome 🍯';pw.classList.add('ok');setTimeout(()=>lock.classList.add('out'),700);setTimeout(()=>lock.remove(),1400)},300);
+  },650);
+}
+cover.onpointerdown=e=>{sy=e.clientY;cover.style.transition='none';cover.setPointerCapture(e.pointerId)};
+cover.onpointermove=e=>{if(sy!=null)cover.style.transform='translateY('+Math.min(0,e.clientY-sy)+'px)'};
+cover.onpointerup=e=>{
+  if(sy==null)return;
+  const dy=e.clientY-sy;sy=null;cover.style.transition='';
+  if(dy<-80||Math.abs(dy)<6)unlock();else cover.style.transform='';
+};
+addEventListener('keydown',e=>{if(!unlocking&&document.getElementById('lock')&&['Enter',' ','ArrowUp'].includes(e.key))unlock()});
 </script>
 </body>
 </html>
