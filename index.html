@@ -172,6 +172,26 @@ textarea{width:100%;height:200px;border:1px solid #d9bd7a;border-radius:8px;padd
 .ico.img{background:none!important;box-shadow:none;overflow:visible}.ico.img::before{display:none}.ico img{width:100%;height:100%;object-fit:contain;position:relative}
 .ico-win .ico{border-radius:12%;box-shadow:none;background:var(--c2)}.ico-win .ico::before{display:none}.ico-win .ico svg{width:58%;height:58%;filter:none}
 #mblogo{display:flex}.pic svg,.art svg{width:1em;height:1em;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+
+.hc{display:grid;grid-template-columns:230px 1fr;gap:12px;text-align:left}
+.hc-l{position:relative;background:radial-gradient(circle at 50% 35%,#6b4410,#2b1d0a);color:#ffe9a8;border-radius:12px;padding:12px;min-height:360px;text-align:center;overflow:hidden}
+.hc-n{font-size:15px}.hc-n b{font-size:30px;display:block;color:#fff}.hc-s{font-size:12px;opacity:.85}
+.jar{background:none;border:0;cursor:pointer;display:block;margin:14px auto 6px;transition:transform .06s;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}.jar:active{transform:scale(.94)}
+.hc-h{opacity:.7}
+.fl{position:absolute;pointer-events:none;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;animation:flt .9s ease-out forwards}
+@keyframes flt{to{transform:translateY(-60px);opacity:0}}
+.gold{position:absolute;width:52px;height:52px;border-radius:50%;border:0;background:radial-gradient(#fff6c2,#f6b93b 60%,#c77d0a);box-shadow:0 0 22px #f6b93b;cursor:pointer;animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.hc-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ups{display:flex;flex-wrap:wrap;gap:5px;min-height:46px;background:#2b1d0a;padding:6px;border-radius:10px;align-content:flex-start}
+.up{width:38px;height:38px;border-radius:8px;border:2px solid #7a4a0e;background:linear-gradient(160deg,#ffe08a,#d98a0b);font-weight:bold;color:#3b2a14;cursor:pointer;font-size:12px}
+.up.poor,.hb.poor{opacity:.5}
+.tip{font-size:12px;min-height:34px;color:#8a6a3a}
+.bk{justify-content:flex-end}
+.bl{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow:auto}
+.hb{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:1px solid #e6cf94;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.hb:hover{background:var(--soft)}.hb .bo{font-weight:bold;min-width:24px;text-align:right}.hb .bc{font-size:12px;color:#8a6a3a}
+@media(max-width:620px){.hc{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -181,9 +201,13 @@ textarea{width:100%;height:200px;border:1px solid #d9bd7a;border-radius:8px;padd
 <div id="menubar"><span id="mblogo" title="Launchpad"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffd166" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/></svg></span><b id="appname">SebOS</b><span class="sp"></span><span id="bat2"></span><span id="clk"></span></div>
 <div id="dock"></div>
 <div id="lp"></div>
-<div id="boot"><div class="stage s1"><div class="jar">🍯</div><div class="logo">SebOS</div><div class="bar"><i></i></div><div class="ver">v8 · tap to skip</div></div><div class="stage s2"><div class="av">🍯</div><div class="nm">Seb</div><div class="pw"><span id="dots"></span></div><div class="st">Enter your password</div></div></div>
+<div id="boot"><div class="stage s1"><div class="jar">🍯</div><div class="logo">SebOS</div><div class="bar"><i></i></div><div class="ver">v9 · tap to skip</div></div><div class="stage s2"><div class="av">🍯</div><div class="nm">Seb</div><div class="pw"><span id="dots"></span></div><div class="st">Enter your password</div></div></div>
 <script>
 const desk=document.getElementById('desk'),tasks=document.getElementById('tasks');
+// ===== Honey Message online mode =====
+// Paste your Firebase Realtime Database URL between the quotes, e.g. https://your-project-default-rtdb.firebaseio.com
+// Leave it empty to keep chat local to each device.
+const CHAT_DB='';
 const ls={g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let z=10,active=null,wins=[];
 desk.dataset.wp=ls.g('sebos-wp','amber');
@@ -199,7 +223,7 @@ const apps={
   snake:{t:'Snake',i:'🐍',w:340,run:snake},
   ttt:{t:'Tic-Tac-Toe',i:'⭕',w:320,run:ttt},
   g2048:{t:'2048',i:'🔢',w:340,run:g2048},
-  clicker:{t:'Honey Clicker',i:'🍯',w:320,run:clicker}
+  clicker:{t:'Honey Clicker',i:'🍯',w:600,run:clicker}
 };
 const ic=document.getElementById('icons');
 for(const id in apps)if(0){const b=document.createElement('button');b.className='ic';b.innerHTML='<span>'+apps[id].i+'</span>'+apps[id].t;b.onclick=()=>launch(id);ic.appendChild(b)}
@@ -344,16 +368,91 @@ function g2048(o){
 }
 
 // ---------- Honey Clicker ----------
+const BLD=[['Worker Bee',15,.1],['Flower Patch',100,1],['Hive Box',1100,8],['Honey Press',12000,47],['Apiary',130000,260],['Honey Factory',1.4e6,1400],['Royal Hive',2e7,7800],['Nectar Portal',3.3e8,44000]];
+const CUP=[['Sticky Gloves',100,'Clicking is twice as strong.'],['Golden Spoon',1000,'Clicking is twice as strong.'],['Dipper Pro',10000,'Clicking is twice as strong.'],['Honey Hands',100000,'Each click also gives 5% of your honey per second.']];
+const ACH=[[100,'A Drop of Honey'],[1e3,'Sticky Fingers'],[1e5,'Hive Mind'],[1e7,'Honey Tycoon'],[1e9,'Nectar Baron']];
+function upgradeList(){
+  const u=[];
+  CUP.forEach((c,i)=>u.push({id:'c'+i,n:c[0],cost:c[1],d:c[2],show:t=>t.total>=c[1]*.3}));
+  BLD.forEach((x,i)=>{
+    u.push({id:'b'+i+'a',n:'Trained '+x[0]+'s',cost:x[1]*10,d:x[0]+'s are twice as productive.',show:t=>t.own[i]>=1});
+    u.push({id:'b'+i+'b',n:'Elite '+x[0]+'s',cost:x[1]*100,d:x[0]+'s are twice as productive.',show:t=>t.own[i]>=10});
+  });
+  u.push({id:'g0',n:'Royal Jelly',cost:5e4,d:'All production +10%.',show:t=>t.total>=15000});
+  u.push({id:'g1',n:'Queen’s Blessing',cost:5e6,d:'All production +25%.',show:t=>t.total>=1.5e6});
+  return u;
+}
 function clicker(o){
-  const b=o.body;
-  b.innerHTML='<div class="big"><b>0</b> 🍯</div><button class="btn" id="c">Collect honey</button><p><button class="btn" id="u"></button></p><p class="hint">Each bee collects 1 honey per second.</p>';
-  let honey=0,bees=0,cost=10;
-  const n=b.querySelector('b'),u=b.querySelector('#u');
-  const ui=()=>{n.textContent=Math.floor(honey);u.textContent='Hire a bee 🐝 ('+cost+') · owned: '+bees;u.disabled=honey<cost};
-  b.querySelector('#c').onclick=()=>{honey++;ui()};
-  u.onclick=()=>{if(honey>=cost){honey-=cost;bees++;cost=Math.ceil(cost*1.35);ui()}};
-  const t=setInterval(()=>{honey+=bees;ui()},1000);
-  o.close=()=>clearInterval(t);ui();
+  const b=o.body,U=upgradeList();
+  const fmt=n=>{if(n<1000)return n<10?n.toFixed(1).replace(/\.0$/,''):Math.floor(n)+'';const S=['K','M','B','T','Qa','Qi'];let i=-1;while(n>=1000&&i<S.length-1){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+' '+S[i]};
+  const st=Object.assign({h:0,total:0,own:Array(BLD.length).fill(0),up:[],ach:[],t:Date.now()},ls.g('sebos-clicker',{}));
+  let frenzy=0,bulk=1,upKey='';const timers=[];
+  const has=id=>st.up.includes(id);
+  const mult=i=>(has('b'+i+'a')?2:1)*(has('b'+i+'b')?2:1);
+  const cps=()=>BLD.reduce((a,x,i)=>a+st.own[i]*x[2]*mult(i),0)*(has('g0')?1.1:1)*(has('g1')?1.25:1)*(Date.now()<frenzy?7:1);
+  const cpc=()=>Math.pow(2,['c0','c1','c2'].filter(has).length)+(has('c3')?cps()*.05:0);
+  const costN=(i,n)=>Math.ceil(BLD[i][1]*Math.pow(1.15,st.own[i])*(Math.pow(1.15,n)-1)/.15);
+  const dt=Math.min((Date.now()-st.t)/1000,7200);
+  if(dt>60&&cps()>0){const g=dt*cps()*.5;st.h+=g;st.total+=g;toast('Your bees made '+fmt(g)+' honey while you were away')}
+
+  b.innerHTML='<div class="hc"><div class="hc-l"><div class="hc-n"><b class="hh">0</b>honey</div><div class="hc-s">per second: <span class="ps">0</span></div><button class="jar" title="Collect honey"><svg viewBox="0 0 120 140" width="150" height="175"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#d98a0b"/></linearGradient></defs><rect x="38" y="8" width="44" height="16" rx="5" fill="#8a560c"/><path d="M34 26h52c14 8 22 22 22 44v44c0 14-8 22-22 22H34c-14 0-22-8-22-22V70c0-22 8-36 22-44z" fill="url(#hg)" stroke="#8a560c" stroke-width="4"/><rect x="34" y="62" width="52" height="38" rx="6" fill="#fff6dc" opacity=".9"/><path d="M60 68l12 7v14l-12 7-12-7V75z" fill="none" stroke="#c77d0a" stroke-width="3"/></svg></button><small class="hc-h">Click the jar! Catch the golden drops.</small></div><div class="hc-r"><div class="ups"></div><div class="tip">Hover an upgrade for details.</div><div class="row bk"><button class="btn">x1</button><button class="btn">x10</button><button class="btn rs">Reset</button></div><div class="bl"></div></div></div>';
+  const left=b.querySelector('.hc-l'),hh=b.querySelector('.hh'),psEl=b.querySelector('.ps'),jar=b.querySelector('.jar'),ups=b.querySelector('.ups'),tip=b.querySelector('.tip'),bl=b.querySelector('.bl');
+  const [b1,b10,rs]=b.querySelectorAll('.bk button');
+  const setBulk=n=>{bulk=n;b1.style.opacity=n==1?1:.55;b10.style.opacity=n==10?1:.55};
+  b1.onclick=()=>setBulk(1);b10.onclick=()=>setBulk(10);setBulk(1);
+
+  const rows=BLD.map((x,i)=>{
+    const r=E('button','hb','<span class="bn"></span><span class="bc"></span><span class="bo">0</span>');
+    r.querySelector('.bn').textContent=x[0];
+    r.title=x[0]+': makes '+fmt(x[2])+' honey per second';
+    r.onclick=()=>{const c=costN(i,bulk);if(st.h>=c){st.h-=c;st.own[i]+=bulk;play('click')}};
+    bl.appendChild(r);return r;
+  });
+  function buildUps(){
+    const vis=U.filter(u=>!has(u.id)&&u.show(st)).sort((p,q)=>p.cost-q.cost);
+    const key=vis.map(u=>u.id).join();if(key==upKey)return;upKey=key;
+    ups.innerHTML='';
+    if(!vis.length){ups.innerHTML='<small class="hint">No upgrades yet. Keep going!</small>';return}
+    vis.forEach(u=>{
+      const bt=E('button','up');bt.textContent=u.n.split(' ').map(w=>w[0]).join('').slice(0,2);bt.dataset.c=u.cost;
+      bt.title=u.n+' · '+fmt(u.cost)+' · '+u.d;
+      bt.onmouseenter=bt.onfocus=()=>{tip.textContent=u.n+' (cost '+fmt(u.cost)+'): '+u.d};
+      bt.onclick=()=>{if(st.h>=u.cost){st.h-=u.cost;st.up.push(u.id);upKey='';play('click');tip.textContent=''}};
+      ups.appendChild(bt);
+    });
+  }
+  function floatText(t,e){
+    const r=left.getBoundingClientRect(),f=E('span','fl');f.textContent=t;
+    f.style.left=((e.clientX||r.left+r.width/2)-r.left)+'px';f.style.top=((e.clientY||r.top+150)-r.top-10)+'px';
+    left.appendChild(f);setTimeout(()=>f.remove(),900);
+  }
+  jar.onclick=e=>{const v=cpc();st.h+=v;st.total+=v;floatText('+'+fmt(v),e);play('nav')};
+
+  function spawn(){
+    const g=E('button','gold');g.style.left=(10+Math.random()*60)+'%';g.style.top=(20+Math.random()*55)+'%';g.title='Royal jelly drop!';
+    const gone=setTimeout(()=>g.remove(),12000);timers.push(gone);
+    g.onclick=()=>{
+      clearTimeout(gone);g.remove();
+      if(Math.random()<.5){const v=Math.min(st.h*.15,cps()*900)+13;st.h+=v;st.total+=v;toast('Lucky! +'+fmt(v)+' honey')}
+      else{frenzy=Date.now()+20000;toast('Frenzy! Production x7 for 20 seconds')}
+      play('ach');
+    };
+    left.appendChild(g);next();
+  }
+  function next(){timers.push(setTimeout(spawn,45000+Math.random()*75000))}
+  next();
+
+  const tick=setInterval(()=>{
+    const g=cps()/10;st.h+=g;st.total+=g;
+    hh.textContent=fmt(st.h);psEl.textContent=fmt(cps());
+    rows.forEach((r,i)=>{r.querySelector('.bc').textContent=fmt(costN(i,bulk));r.querySelector('.bo').textContent=st.own[i];r.classList.toggle('poor',st.h<costN(i,bulk))});
+    buildUps();ups.querySelectorAll('.up').forEach(x=>x.classList.toggle('poor',st.h<+x.dataset.c));
+    ACH.forEach(([n,t])=>{if(st.total>=n&&!st.ach.includes(n)){st.ach.push(n);toast('Achievement: '+t);play('ach')}});
+  },100);
+  const save=()=>{st.t=Date.now();ls.s('sebos-clicker',st)};
+  const sv=setInterval(save,5000);
+  rs.onclick=()=>{if(confirm('Reset all Honey Clicker progress?')){clearInterval(sv);clearInterval(tick);timers.forEach(clearTimeout);ls.s('sebos-clicker',null);b.innerHTML='';clicker(o)}};
+  o.close=()=>{clearInterval(tick);clearInterval(sv);timers.forEach(clearTimeout);save()};
 }
 
 // ---------- SebTube (official YouTube embeds) ----------
@@ -371,33 +470,55 @@ function video(o){
   o.close=()=>{v.innerHTML=''};
 }
 
-// ---------- Honey Chat (local demo) ----------
+// ---------- Honey Message (local, or shared through a Firebase Realtime Database) ----------
 function chat(o){
   const b=o.body,AV=['🐝','🍯','🦊','🐼','🐸','🦄','👾','🐙'];
-  let me=ls.g('sebos-me',null);
+  const DB=(CHAT_DB||'').replace(/\/+$/,'');
+  let me=ls.g('sebos-me',null),timer=null;
+  const WELCOME={a:'🍯',n:'@seb',t:'Welcome to Honey Message! Hope you enjoy the app.'};
+  o.close=()=>clearInterval(timer);
   function login(){
+    clearInterval(timer);
     b.innerHTML='<h3>Pick a profile</h3><input id="u" maxlength="16" placeholder="Username"><div class="avs"></div><button class="btn" id="go">Start chatting</button> <button class="btn" id="gu">Guest mode</button>';
     let pick=AV[0];const A=b.querySelector('.avs');
-    AV.forEach((e,k)=>{const s=document.createElement('button');s.textContent=e;if(!k)s.className='sel';s.onclick=()=>{pick=e;[...A.children].forEach(c=>c.classList.toggle('sel',c==s))};A.appendChild(s)});
+    AV.forEach((e,k)=>{const x=document.createElement('button');x.textContent=e;if(!k)x.className='sel';x.onclick=()=>{pick=e;[...A.children].forEach(c=>c.classList.toggle('sel',c==x))};A.appendChild(x)});
     b.querySelector('#go').onclick=()=>{const n=b.querySelector('#u').value.trim();if(n){me={n,a:pick};ls.s('sebos-me',me);room()}};
     b.querySelector('#gu').onclick=()=>{me={n:'Guest'+(1000+Math.random()*9000|0),a:pick};room()};
   }
   function room(){
-    let ch='general';if(!ls.g('sebos-chat-general',null))ls.s('sebos-chat-general',[{a:'🍯',n:'@seb',t:'Welcome to Honey Message! Hope you enjoy the app.'}]);
-    b.innerHTML='<div class="ch"><span></span><button class="btn">Switch</button></div><div class="tabs"></div><div class="msgs"></div><div class="row"><input maxlength="200" placeholder="Message"><button class="btn">Send</button></div><p class="hint">Local demo: messages stay on this device.</p>';
+    clearInterval(timer);
+    let ch='general',last='';
+    b.innerHTML='<div class="ch"><span></span><button class="btn">Switch</button></div><div class="tabs"></div><div class="msgs"></div><div class="row"><input maxlength="200" placeholder="Message"><button class="btn">Send</button></div><p class="hint"></p>';
     b.querySelector('.ch span').textContent=me.a+' '+me.n;
+    b.querySelector('.hint').textContent=DB?'Online: everyone using this SebOS sees these messages.':'Local demo: add your Firebase URL (CHAT_DB) to chat with friends.';
     const M=b.querySelector('.msgs'),T=b.querySelector('.tabs'),inp=b.querySelector('.row input');
-    function render(){
+    async function load(){
+      let L=[];
+      try{
+        if(DB){const r=await fetch(DB+'/chat/'+ch+'.json?orderBy=%22%24key%22&limitToLast=50');const d=await r.json();L=d&&!d.error?Object.keys(d).sort().map(k=>d[k]):[]}
+        else L=ls.g('sebos-chat-'+ch,[]);
+      }catch(e){}
+      L=L.filter(m=>m&&typeof m=='object');
+      if(ch=='general')L=[WELCOME,...L];
+      const key=ch+JSON.stringify(L);if(key==last)return;last=key;
       M.innerHTML='';
-      ls.g('sebos-chat-'+ch,[]).forEach(m=>{const d=document.createElement('div');d.textContent=m.a+' '+m.n+': '+m.t;M.appendChild(d)});
+      L.forEach(m=>{const d=document.createElement('div');d.textContent=String(m.a||'')+' '+String(m.n||'?')+': '+String(m.t||'');M.appendChild(d)});
       M.scrollTop=M.scrollHeight;
       [...T.children].forEach(c=>c.classList.toggle('sel',c.dataset.c==ch));
     }
-    ['general','games'].forEach(c=>{const t=document.createElement('button');t.textContent='#'+c;t.dataset.c=c;t.onclick=()=>{ch=c;render()};T.appendChild(t)});
-    const send=()=>{const t=inp.value.trim();if(!t)return;const l=ls.g('sebos-chat-'+ch,[]);l.push({a:me.a,n:me.n,t});ls.s('sebos-chat-'+ch,l.slice(-100));inp.value='';render()};
+    ['general','games'].forEach(c=>{const t=document.createElement('button');t.textContent='#'+c;t.dataset.c=c;t.onclick=()=>{ch=c;last='';load()};T.appendChild(t)});
+    async function send(){
+      const t=inp.value.trim();if(!t)return;inp.value='';
+      const m={a:me.a,n:me.n,t,ts:Date.now()};
+      try{
+        if(DB)await fetch(DB+'/chat/'+ch+'.json',{method:'POST',body:JSON.stringify(m)});
+        else{const l=ls.g('sebos-chat-'+ch,[]);l.push(m);ls.s('sebos-chat-'+ch,l.slice(-100))}
+      }catch(e){toast('Message failed to send')}
+      load();
+    }
     b.querySelector('.row .btn').onclick=send;inp.onkeydown=e=>{if(e.key=='Enter')send()};
     b.querySelector('.ch .btn').onclick=()=>{ls.s('sebos-me',null);login()};
-    render();
+    load();timer=setInterval(load,3000);
   }
   me?room():login();
 }
@@ -434,8 +555,7 @@ const GAMES=[
     {n:'2048',a:'🔢',c:'#ffd166,#c77d0a',id:'g2048'},
     {n:'Honey Clicker',a:'🍯',c:'#ffe08a,#d98a0b',id:'clicker'},
     {n:'Equation Brawler',k:'eq',a:'➗',c:'#8ecae6,#3a5ba0',url:'https://equation-brawler.github.io',img:'equation-brawler.png',by:'Made by a friend'},
-    {n:'Hoop Havoc',k:'hh',a:'🏀',c:'#ffb36b,#c2410c',url:'https://hoop-havoc.github.io',img:'hoop-havoc.png',by:'Made by a friend'},
-    {n:'Helmet Wars',k:'hw',a:'⛑️',c:'#ffd43b,#b45309',url:'https://helmetwars.github.io',img:'helmet-wars.png',by:'Made by a friend'}
+    {n:'Hoop Havoc',k:'hh',a:'🏀',c:'#ffb36b,#c2410c',url:'https://hoop-havoc.github.io',img:'hoop-havoc.png',by:'Made by a friend'}
   ];
 const WP=[['amber','Amber',0,'#d98a0b,#f9c74f'],['sunset','Sunset',100,'#a8480c,#f4a62a'],['comb','Dark comb',200,'#2b1d0a,#6b4410'],['plum','Royal jelly',300,'#3a1a5c,#c77dff']];
 const home=document.getElementById('home'),M=document.getElementById('hmain'),hbar=document.getElementById('hbar'),toastEl=document.getElementById('toast');
@@ -672,7 +792,6 @@ const GL={
  ttt:'<path d="M9 4v16M15 4v16M4 9h16M4 15h16"/>',
  g2048:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="#fff"/>',
  clicker:'<path d="M8 4h8v3l2 3v8a2 2 0 01-2 2H8a2 2 0 01-2-2v-8l2-3z"/><path d="M6 12h12"/>',
- hw:'<path d="M5.5 15a6.5 6.5 0 0113 0"/><path d="M3.5 15h17v2.2h-17z"/><path d="M12 9v6"/><circle cx="12" cy="7" r="1.6" fill="#fff"/><path d="M12 3.4v1M8.6 4.6l.7.7M15.4 4.6l-.7.7"/>',
  eq:'<path d="M5 12h14"/><circle cx="12" cy="6.5" r="1.3" fill="#fff"/><circle cx="12" cy="17.5" r="1.3" fill="#fff"/>',
  hh:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12"/>'
 };
